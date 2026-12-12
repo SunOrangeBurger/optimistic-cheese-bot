@@ -56,6 +56,8 @@ def run(config_path: str, smoke: bool) -> dict:
     torch.manual_seed(cfg.runtime.seed)
     torch.set_num_threads(cfg.runtime.cpu_threads)
     device = resolve_device(cfg.runtime.device)
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     model = PolicyValueNet(cfg.network.input_planes, cfg.network.blocks,
                            cfg.network.channels, cfg.network.policy_size).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.training.learning_rate,
@@ -91,10 +93,13 @@ def run(config_path: str, smoke: bool) -> dict:
             raise RuntimeError(f"process RSS exceeded {cfg.runtime.max_ram_gib:g} GiB RAM budget")
         last = {"policy_loss": policy_loss.item(), "value_loss": value_loss.item(),
                 "weight_decay_loss": weight_loss.item(), "loss": loss.item()}
+    gpu_memory = ({"max_vram_allocated_gib": round(torch.cuda.max_memory_allocated(device) / (1024 ** 3), 3),
+                  "max_vram_reserved_gib": round(torch.cuda.max_memory_reserved(device) / (1024 ** 3), 3)}
+                 if device.type == "cuda" else {})
     return {"device": str(device), "steps": steps, "batch_size": batch,
             "parameters": parameter_count(model), "loss_finite": True,
             "max_rss_gib": round((resident_bytes() or 0) / (1024 ** 3), 3),
-            **provenance(cfg), **last}
+            **gpu_memory, **provenance(cfg), **last}
 
 
 def main() -> None:

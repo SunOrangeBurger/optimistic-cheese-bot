@@ -15,9 +15,9 @@ uv sync --all-groups
 uv run python -m train.loop --config configs/tiny_cpu.yaml --smoke
 ```
 
-CUDA profiles are `configs/small_gpu.yaml` and `configs/base.yaml`. This host currently
-detects its RTX 4050 Max-Q but cannot access it because the NVIDIA driver is unavailable.
-Do not start GPU runs until `nvidia-smi` and `torch.cuda.is_available()` both succeed.
+CUDA profiles are `configs/small_gpu.yaml` and `configs/base.yaml`. The local Fedora host
+has been verified with `nvidia-smi` and `torch.cuda.is_available()`; the previous isolated
+runner lacked device access. Check both commands again after driver or environment changes.
 
 Development is gated by `reports/` milestone reports and acceptance tests. A milestone
 is not complete until its tests have been run and their real output recorded.
