@@ -1,0 +1,19 @@
+schema_version: 1
+name: small_gpu_4050_6g
+network:
+  blocks: 6
+  channels: 64
+  input_planes: 105
+  policy_size: 4672
+training:
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  smoke_steps: 2
+runtime:
+  device: cuda
+  max_ram_gib: 8
+  cpu_threads: 4
+  selfplay_workers: 1
+  mixed_precision: fp16
+  seed: 7
